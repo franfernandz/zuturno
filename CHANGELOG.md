@@ -1,0 +1,106 @@
+# Changelog
+
+## v1.0.0
+
+2026-07-07
+
+Primera versión completa de Zuturno — plataforma de gestión de turnos para pequeños comercios. Incluye autenticación, gestión de comercios/servicios/profesionales, disponibilidad, reservas, calendario, notificaciones por email y exportación de datos.
+
+### Added
+
+- **Fundación** (Slice 01): Next.js 16 App Router, Supabase SSR, Chakra UI v3, componentes compartidos (Button, Input, ToastProvider, ErrorBoundary, Loading), logger, validación de entorno, proxy de autenticación
+- **Auth** (Slice 02): Registro, inicio de sesión, cierre de sesión, recuperación de contraseña, guards de ruta (`requireUser`, `requireCommerceAccess`)
+- **Comercio** (Slice 03): Creación con slug único, perfil, contacto, ubicación, branding (logo + color), preferencias de notificación
+- **Servicios** (Slice 04): CRUD con nombre, duración, precio, buffers (antes/después), activación
+- **Profesionales** (Slice 05): CRUD con email, teléfono, categoría, asignación de servicios vía `professional_services`, activación
+- **Disponibilidad** (Slice 06): Reglas semanales recurrentes por profesional, bloques de tiempo específicos, motor de cómputo de slots (`computeAvailableWindows`, `sliceIntoSlots`)
+- **Descubrimiento público** (Slice 07): Landing page, búsqueda ILIKE de comercios, página pública de comercio con servicios y profesionales activos, flujo de reserva público
+- **Motor de reservas** (Slice 08): Creación con validación de disponibilidad, upsert de cliente con dedup por teléfono, máquina de estados (pending → confirmed → in_progress → completed, any → cancelled), prevención de doble reserva
+- **Calendario** (Slice 09): Vista semanal con grilla horaria (08:00–20:00), bloques de reserva coloreados por estado, creación manual, panel de detalle con acciones, navegación semanal
+- **Notificaciones** (Slice 10): Plantillas HTML de email (confirmación, cancelación, recordatorio), despacho fire-and-forget con idempotencia vía `notification_log`, transporte pluggable
+- **Exportaciones** (Slice 11): Generación de XLSX con ExcelJS, filtros por fecha (presets + manual), estado, profesional, servicio, descarga vía base64 + data URI
+- **Navegación móvil** (Slice 12): Drawer lateral con menú de navegación completo en dashboard para viewports < lg
+- **Calendar UX** (Slice 12): Highlight visual en reserva seleccionada (box-shadow + borde azul), toast de éxito al crear reserva manual
+- **Documentación** (Slice 12): `docs/DB_SCHEMA.md` con DDL compilado de las 8 tablas, `PRODUCT.md` con visión completa del producto
+
+### Changed
+
+- Dashboard layout: header padding responsivo (`px={{ base: 14, lg: 6 }}`) para evitar superposición con hamburguesa móvil
+- CalendarView: selección de booking ahora usa `zIndex: 10` + box-shadow azul
+
+### Fixed
+
+- Proxy no bloqueaba `/auth/callback` para usuarios no autenticados (rompía recuperación de contraseña)
+- `parseFloat("abc")` insertaba NaN en coordenadas de ubicación
+- Validación server-side de buffers no negativos y precio válido en servicios
+- Ownership verification faltante en update de servicios y profesionales
+- `getBlockedTimesByDateRange` usaba containment query en vez de overlap detection
+- Search query no sanitizada permitía filter injection en Supabase `.or()`
+- State lifecycle UI no visible en BookingCard (faltaban botones Confirm/Start/Complete)
+- Validación de fecha futura ausente en creación de reservas
+- `cancelBooking` no verificaba estado actual (permitía cancelar ya cancelado/completado)
+- Calendar revalidation faltante en booking actions
+- `data!` unsafe en `upsertCustomer` — podía tirar error si Supabase retornaba null
+- Date parsing sin validación en `export-bookings` — `new Date(invalido).toISOString()` podía explotar
+
+### Removed
+
+- `services/actions/create-service.ts` y `update-service.ts` (reemplazados por `saveService` unificado)
+- Dead barrel exports: `BookingInput`, `ServiceInput`, `ProfessionalInput`, `RuleInput`, `BlockedTimeInput`, `CommerceInput`, `ProfileInput`, `ContactInput`, `LocationInput`, `BrandingInput`, `NotificationsInput`
+- Domain constants muertos: `AVAILABILITY_DOMAIN`, `PROFESSIONALS_DOMAIN`, `DISCOVERY_DOMAIN`, `NOTIFICATION_TYPES`
+- Dead import de `BookingInput` en `BookingForm.tsx`
+
+---
+
+## v1.1.0
+
+2026-07-12
+
+### Added
+
+- **TR-001 — Database Reset & Bootstrap**: Reset completo de base de datos (drop schema public cascade), recreación del schema canónico vía `supabase/migrations/001_bootstrap.sql`. Migración formal con función `update_updated_at()`, triggers, FKs, índices y constraints.
+- **TR-002 — Database Governance**: Sistema formal de gobernanza. Migraciones como única fuente de verdad. Directorios `docs/database/DB_SCHEMA.md` y `qa/database/schema-audit.md`. Protocolo de auditoría, checklist de migraciones y checklist de deploy. Verificación de compatibilidad frontend (build exitoso). Reporte QA: `qa/reports/TR-002-governance-qa.md`.
+- **TR-003 — RLS & Security Bootstrap**: 36 políticas RLS en 9 tablas. Función helper `is_commerce_owner()`. Modelo de permisos: público (lectura + reserva anónima), owner (CRUD completo), service_role (notificaciones). Permisos de roles (grants a anon, authenticated, service_role). Tests de seguridad: aislamiento entre comercios, acceso anónimo, flujo público de reservas. Reporte de seguridad: `qa/reports/TR-003-security-report.md`.
+- **TR-004 — Calendar Toast flushSync Bugfix**: Reparación del error `flushSync was called from inside a lifecycle method` al crear reservas desde el calendario. Causa: `toaster.create()` llamado dentro de un useEffect durante el render cycle de React. Solución: `queueMicrotask` + ref guard para evitar loop infinito de toasts.
+
+### Changed
+
+- `docs/DB_SCHEMA.md` movido a `docs/database/DB_SCHEMA.md` como documento derivado de migraciones
+- `docs/database/DB_SCHEMA.md` actualizado para reflejar el schema canónico exacto (sin notas de "pending")
+
+### Fixed
+
+- `updated_at` triggers ahora aplicados correctamente en 6 tablas
+- Permisos de tabla restaurados tras drop schema (grants a anon, authenticated, service_role)
+- Anonymous no podía insertar customers en flujo público de reservas — añadida política `Anonymous can insert customers`
+- **CalendarView toast loop**: `flushSync` error al crear reserva desde el calendario. Ahora el toast se muestra una sola vez sin errores. (`src/domains/booking/components/CalendarView.tsx`)
+- **CalendarView navigation warning**: `useActionState` llamado fuera de transición al navegar semanas. Envuelto en `startTransition` para eliminar el warning de consola. (`src/domains/booking/components/CalendarView.tsx`)
+
+---
+
+## v1.2.0
+
+2026-07-13
+
+### Added
+
+- **Eliminación de reservas canceladas**: Nueva server action `delete-booking` que permite eliminar definitivamente una reserva con estado `cancelled`. Botón "Eliminar" visible en el panel de detalle del calendario solo para bookings cancelados. Verifica ownership del comercio antes de borrar. (`src/domains/booking/actions/delete-booking.ts`, `src/domains/booking/components/CalendarView.tsx`)
+- **Email del cliente obligatorio**: El campo de correo electrónico ahora es obligatorio tanto en el formulario del calendario como en la validación server-side. (`src/domains/booking/components/CalendarView.tsx`, `src/domains/booking/actions/create-booking.ts`)
+- **Dashboard Bento Grid**: Panel principal con 4 cards informativas (turnos del día, turnos de la semana, descargar reporte, bloques de tiempo) con efecto hover de elevación. Cada card redirige a su sección correspondiente. (`src/app/dashboard/DashboardGrid.tsx`, `src/app/dashboard/page.tsx`)
+
+### Changed
+
+- `create-booking.ts`: `start_datetime` ahora se normaliza con `toISOString()` antes de insertar en Supabase, eliminando la inconsistencia de timezone entre `start_datetime` (sin timezone, interpretado como UTC por Postgres) y `end_datetime` (con Z). Esto evita que reservas de 30min se almacenen con 3.5h de duración. (`src/domains/booking/actions/create-booking.ts`)
+- `CalendarView.tsx`: `handleSlotClick` formatea el prefill del `datetime-local` usando componentes de hora local (`getFullYear`, `getMonth`, etc.) en vez de `toISOString()`, que convertía a UTC y mostraba la hora incorrecta en el input. (`src/domains/booking/components/CalendarView.tsx`)
+
+### Fixed
+
+- **Booking height incorrecto en calendario**: La duración de las reservas se calculaba incorrectamente porque `start_datetime` se insertaba como `"2026-07-13T10:00"` (sin timezone, interpretado como UTC por Postgres) mientras `end_datetime` se insertaba como `"2026-07-13T13:30:00.000Z"` (con Z). Postgres en zona UTC almacenaba: start=10:00 UTC, end=13:30 UTC → 3.5h de diferencia. Ahora ambos usan `toISOString()`. (`src/domains/booking/actions/create-booking.ts`)
+- **Hydration error en CalendarView**: Los 3 usos de `toLocaleTimeString` sin locale fijo causaban discrepancia servidor/cliente (Node.js vs navegador formatean distinto). Reemplazados por `fmtTime()` con formateo manual. (`src/domains/booking/components/CalendarView.tsx`)
+
+### Known Issues
+
+- Race condition en slot locking: `is-slot-available` + insert no es atómico. Aceptable para MVP.
+- Sin feedback de éxito en 5 forms de settings (Profile, Contact, Location, Branding, Notifications)
+- Sin recordatorios automáticos (templates listos, falta scheduler)
+- **Datos existentes corruptos**: Reservas creadas antes de v1.2.0 tienen `start_datetime` y `end_datetime` inconsistentes (3.5h de diferencia real en DB). Requiere migración SQL para corregir bookings existentes. Ver `supabase/migrations/003_fix_booking_timezones.sql`.
