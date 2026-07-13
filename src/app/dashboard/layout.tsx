@@ -1,9 +1,10 @@
 import { requireUser } from "@/domains/auth/lib/get-user";
 import { getCommerceByOwner } from "@/domains/commerce/lib/get-commerce";
+import { Avatar } from "@/shared/components/Avatar";
 import { LogoutButton } from "./_components/LogoutButton";
 import { MobileNav } from "./_components/MobileNav";
 import Link from "next/link";
-import { Box, Text, Separator } from "@chakra-ui/react";
+import { Box, Text, Separator, HStack } from "@chakra-ui/react";
 
 export default async function DashboardLayout({
   children,
@@ -12,6 +13,8 @@ export default async function DashboardLayout({
 }) {
   const user = await requireUser();
   const commerce = await getCommerceByOwner();
+
+  const brandColor = commerce?.brand_color ?? "#18181b";
 
   return (
     <Box display="flex" minH="100vh">
@@ -24,10 +27,24 @@ export default async function DashboardLayout({
         bg="gray.50"
       >
         <Box display="flex" flexDir="column" px={4} py={6}>
-          <Text fontSize="sm" fontWeight="medium" color="gray.900">
-            Zuturno
-          </Text>
-          <Box as="nav" mt={8} display="flex" flexDir="column" gap={1}>
+          {commerce ? (
+            <HStack gap={2} mb={6}>
+              <Avatar name={commerce.name} logoUrl={commerce.logo_url} size={36} />
+              <Box>
+                <Text fontSize="sm" fontWeight="medium" color="gray.900" lineClamp={1}>
+                  {commerce.name}
+                </Text>
+                <Text fontSize="2xs" color="gray.400" lineClamp={1}>
+                  {commerce.slug}
+                </Text>
+              </Box>
+            </HStack>
+          ) : (
+            <Text fontSize="sm" fontWeight="medium" color="gray.900" mb={6}>
+              Zuturno
+            </Text>
+          )}
+          <Box as="nav" display="flex" flexDir="column" gap={1}>
             {commerce ? (
               <>
                 <Link
@@ -151,12 +168,46 @@ export default async function DashboardLayout({
           commerceName={commerce?.name ?? null}
           userEmail={user.email ?? ""}
         />
-        <Box as="header" borderBottomWidth={1} borderColor="gray.200" bg="white" px={{ base: 14, lg: 6 }} py={4}>
-          <Text fontSize="sm" color="gray.500">
-            {commerce ? commerce.name : "Panel"}
-          </Text>
+        <Box as="header" borderBottomWidth={1} borderColor="gray.200" bg="white" px={{ base: 14, lg: 6 }} py={3}>
+          <HStack gap={2}>
+            {commerce ? (
+              <Avatar name={commerce.name} logoUrl={commerce.logo_url} size={28} />
+            ) : null}
+            <Text fontSize="sm" color="gray.500">
+              {commerce ? commerce.name : "Panel"}
+            </Text>
+          </HStack>
         </Box>
-        <Box as="main" flex={1} p={6}>
+        <Box
+          as="main"
+          flex={1}
+          p={6}
+          css={{
+            "--brand": brandColor,
+          }}
+        >
+          <style>{`
+            [data-scope="button"][data-color-palette="blue"] {
+              --chakra-colorPalette-solid: ${brandColor};
+              --chakra-colorPalette-subtle: color-mix(in srgb, ${brandColor} 20%, white);
+              --chakra-colorPalette-muted: color-mix(in srgb, ${brandColor} 15%, white);
+              --chakra-colorPalette-fg: ${brandColor};
+              --chakra-colorPalette-border: color-mix(in srgb, ${brandColor} 40%, gray);
+              --chakra-colorPalette-emphasized: ${brandColor};
+            }
+            [data-scope="badge"][data-color-palette="blue"] {
+              --chakra-colorPalette-solid: ${brandColor};
+              --chakra-colorPalette-subtle: color-mix(in srgb, ${brandColor} 20%, white);
+              --chakra-colorPalette-muted: color-mix(in srgb, ${brandColor} 15%, white);
+              --chakra-colorPalette-fg: ${brandColor};
+            }
+            [data-scope="tag"][data-color-palette="blue"] {
+              --chakra-colorPalette-solid: ${brandColor};
+              --chakra-colorPalette-subtle: color-mix(in srgb, ${brandColor} 20%, white);
+              --chakra-colorPalette-muted: color-mix(in srgb, ${brandColor} 15%, white);
+              --chakra-colorPalette-fg: ${brandColor};
+            }
+          `}</style>
           {children}
         </Box>
       </Box>

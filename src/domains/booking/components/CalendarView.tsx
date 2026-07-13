@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useActionState, startTransition } from "react";
 import {
   Box,
-  Button,
+  Button as ChakraButton,
   HStack,
   Text,
   VStack,
@@ -14,6 +14,7 @@ import {
   Input,
   NativeSelect,
 } from "@chakra-ui/react";
+import { Button } from "@/shared/components/Button";
 import { getCalendarBookings } from "@/domains/booking/actions/get-calendar-bookings";
 import { updateBookingStatus } from "@/domains/booking/actions/update-booking-status";
 import { cancelBooking } from "@/domains/booking/actions/cancel-booking";
@@ -250,22 +251,21 @@ export function CalendarView({
         gap={2}
       >
         <HStack gap={2}>
-          <Button size="sm" variant="outline" onClick={goToPrevWeek}>
+          <ChakraButton size="sm" variant="outline" onClick={goToPrevWeek}>
             ← Ant
-          </Button>
-          <Button size="sm" variant="outline" onClick={goToToday}>
+          </ChakraButton>
+          <ChakraButton size="sm" variant="outline" onClick={goToToday}>
             Hoy
-          </Button>
-          <Button size="sm" variant="outline" onClick={goToNextWeek}>
+          </ChakraButton>
+          <ChakraButton size="sm" variant="outline" onClick={goToNextWeek}>
             Sig →
-          </Button>
+          </ChakraButton>
           <Text fontWeight="medium" fontSize="sm" minW="200px">
             {weekLabel}
           </Text>
         </HStack>
         <Button
           size="sm"
-          colorPalette="blue"
           onClick={() => {
             setShowNewForm(!showNewForm);
             setSelectedBooking(null);
@@ -351,7 +351,7 @@ export function CalendarView({
                 <Input name="notes" />
               </Field.Root>
 
-              <Button type="submit" colorPalette="blue" size="sm">
+              <Button type="submit" size="sm">
                 Crear Reserva
               </Button>
 
@@ -558,7 +558,7 @@ export function CalendarView({
                       value={selectedBooking.id}
                     />
                     <input type="hidden" name="status" value="confirmed" />
-                    <Button type="submit" size="sm" colorPalette="blue">
+                    <Button type="submit" size="sm">
                       Confirmar
                     </Button>
                   </form>
@@ -571,9 +571,9 @@ export function CalendarView({
                       value={selectedBooking.id}
                     />
                     <input type="hidden" name="status" value="in_progress" />
-                    <Button type="submit" size="sm" colorPalette="green">
+                    <ChakraButton type="submit" size="sm" colorPalette="green">
                       Iniciar
-                    </Button>
+                    </ChakraButton>
                   </form>
                 )}
                 {selectedBooking.status === "in_progress" && (
@@ -584,9 +584,9 @@ export function CalendarView({
                       value={selectedBooking.id}
                     />
                     <input type="hidden" name="status" value="completed" />
-                    <Button type="submit" size="sm" colorPalette="gray">
+                    <ChakraButton type="submit" size="sm" colorPalette="gray">
                       Completar
-                    </Button>
+                    </ChakraButton>
                   </form>
                 )}
                 <form action={cancelAction}>
@@ -595,14 +595,14 @@ export function CalendarView({
                     name="booking_id"
                     value={selectedBooking.id}
                   />
-                  <Button
+                  <ChakraButton
                     type="submit"
                     size="sm"
                     colorPalette="red"
                     variant="outline"
                   >
                     Cancelar
-                  </Button>
+                  </ChakraButton>
                 </form>
               </HStack>
             )}
@@ -615,9 +615,9 @@ export function CalendarView({
                   name="booking_id"
                   value={selectedBooking.id}
                 />
-                <Button type="submit" size="sm" colorPalette="red">
+                <ChakraButton type="submit" size="sm" colorPalette="red">
                   Eliminar
-                </Button>
+                </ChakraButton>
               </form>
             </HStack>
           )}

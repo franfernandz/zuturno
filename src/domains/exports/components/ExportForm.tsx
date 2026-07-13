@@ -3,12 +3,12 @@
 import { useActionState, useEffect, useRef } from "react";
 import {
   Box,
-  Button,
   Field,
   NativeSelect,
   Input,
   Text,
 } from "@chakra-ui/react";
+import { Button } from "@/shared/components/Button";
 import { exportBookings } from "@/domains/exports/actions/export-bookings";
 
 type Props = {
@@ -96,7 +96,7 @@ export function ExportForm({ commerceId, commerceSlug, professionals, services }
               <Button
                 key={preset.value}
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 type="button"
                 onClick={() => applyPreset(preset.value)}
               >
@@ -167,7 +167,7 @@ export function ExportForm({ commerceId, commerceSlug, professionals, services }
           </Text>
         )}
 
-        <Button type="submit" loading={pending} colorPalette="blue">
+        <Button type="submit" loading={pending}>
           Descargar XLSX
         </Button>
       </form>

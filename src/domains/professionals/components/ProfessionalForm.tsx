@@ -98,14 +98,14 @@ export function ProfessionalForm({
                   <Checkbox.HiddenInput />
                   <Checkbox.Control />
                   <Checkbox.Label>
-                    {service.name}
-                    <Text as="span" fontSize="xs" color="gray.400" ml={1}>
+                    <Box as="span">{service.name}</Box>
+                    <Box as="span" fontSize="xs" color="gray.400" ml={1}>
                       ({service.duration_minutes} min
                       {service.price != null
                         ? ` · $${service.price.toFixed(2)}`
                         : ""}
                       )
-                    </Text>
+                    </Box>
                   </Checkbox.Label>
                 </Checkbox.Root>
               );

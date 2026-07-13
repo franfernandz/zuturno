@@ -2,7 +2,8 @@ import { getCommerceByOwner } from "@/domains/commerce/lib/get-commerce";
 import { getBookingsByDateRange } from "@/domains/booking/lib/get-bookings";
 import { getBlockedTimesByCommerce } from "@/domains/availability/lib/get-blocked-times";
 import Link from "next/link";
-import { Box, Heading, Text } from "@chakra-ui/react";
+import { Box, Heading, Text, HStack } from "@chakra-ui/react";
+import { Avatar } from "@/shared/components/Avatar";
 import { DashboardGrid } from "./DashboardGrid";
 
 export default async function DashboardPage() {
@@ -52,14 +53,17 @@ export default async function DashboardPage() {
 
   return (
     <Box display="flex" flexDir="column" gap={6}>
-      <Box>
-        <Heading size="lg" fontWeight="semibold" color="gray.900">
-          {commerce.name}
-        </Heading>
-        <Text fontSize="sm" color="gray.500">
-          {commerce.slug}
-        </Text>
-      </Box>
+      <HStack gap={3}>
+        <Avatar name={commerce.name} logoUrl={commerce.logo_url} size={40} />
+        <Box>
+          <Heading size="lg" fontWeight="semibold" color="gray.900">
+            {commerce.name}
+          </Heading>
+          <Text fontSize="sm" color="gray.500">
+            {commerce.slug}
+          </Text>
+        </Box>
+      </HStack>
 
       <DashboardGrid
         commerceId={commerce.id}

@@ -42,14 +42,23 @@ const sizeMap: Record<ButtonSize, "sm" | "md" | "lg"> = {
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "primary", size = "md", loading, children, ...props }, ref) => {
+    const isPrimary = variant === "primary";
     return (
       <ChakraButton
         ref={ref}
         variant={variantMap[variant]}
-        colorPalette={colorMap[variant]}
+        colorPalette={isPrimary ? undefined : colorMap[variant]}
         size={sizeMap[size]}
         loading={loading}
         loadingSpinner={<Spinner />}
+        css={isPrimary ? {
+          bg: "var(--brand, var(--chakra-colors-gray-900))",
+          color: "white",
+          borderColor: "transparent",
+          _hover: {
+            bg: "color-mix(in srgb, var(--brand, var(--chakra-colors-gray-900)) 90%, white)",
+          },
+        } : undefined}
         {...(props as any)}
       >
         {children}

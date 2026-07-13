@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Text, Checkbox, Grid } from "@chakra-ui/react";
+import { Text, Checkbox, Box } from "@chakra-ui/react";
 import { Button } from "@/shared/components/Button";
 import { updateNotifications } from "@/domains/commerce/actions/update-notifications";
 import type { Commerce } from "@/domains/commerce/types";
@@ -29,14 +29,14 @@ export function NotificationsForm({ commerce }: Props) {
         <Checkbox.HiddenInput />
         <Checkbox.Control />
         <Checkbox.Label>
-          <Grid>
-            <Text fontWeight="medium" color="gray.900" fontSize="sm">
+          <Box display="flex" flexDir="column">
+            <Box as="p" fontWeight="medium" color="gray.900" fontSize="sm">
               Notificaciones por correo
-            </Text>
-            <Text color="gray.500" fontSize="xs">
+            </Box>
+            <Box as="p" color="gray.500" fontSize="xs">
               Recibir notificaciones de reservas por correo
-            </Text>
-          </Grid>
+            </Box>
+          </Box>
         </Checkbox.Label>
       </Checkbox.Root>
       <Checkbox.Root
@@ -51,14 +51,14 @@ export function NotificationsForm({ commerce }: Props) {
         <Checkbox.HiddenInput />
         <Checkbox.Control />
         <Checkbox.Label>
-          <Grid>
-            <Text fontWeight="medium" color="gray.900" fontSize="sm">
+          <Box display="flex" flexDir="column">
+            <Box as="p" fontWeight="medium" color="gray.900" fontSize="sm">
               Notificaciones por SMS
-            </Text>
-            <Text color="gray.500" fontSize="xs">
+            </Box>
+            <Box as="p" color="gray.500" fontSize="xs">
               Recibir notificaciones de reservas por SMS
-            </Text>
-          </Grid>
+            </Box>
+          </Box>
         </Checkbox.Label>
       </Checkbox.Root>
       {state?.error ? (
