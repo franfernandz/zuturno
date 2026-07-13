@@ -106,3 +106,21 @@ Primera versión completa de Zuturno — plataforma de gestión de turnos para p
 - Sin feedback de éxito en 5 forms de settings (Profile, Contact, Location, Branding, Notifications)
 - Sin recordatorios automáticos (templates listos, falta scheduler)
 - **Datos existentes corruptos**: Reservas creadas antes de v1.2.0 tienen `start_datetime` y `end_datetime` inconsistentes (3.5h de diferencia real en DB). Requiere migración SQL para corregir bookings existentes. Ver `supabase/migrations/003_fix_booking_timezones.sql`.
+
+---
+
+## v1.3.0
+
+2026-07-13
+
+### Added
+
+- **Onboarding wizard con 3 pasos**: Nuevo flujo continuo en `/dashboard/commerce/new` que guía al usuario desde la creación del comercio hasta tener servicios y profesionales configurados. Incluye progress bar horizontal con 3 segmentos (Comercio → Servicios → Profesionales) que colorea los pasos completados/activo con el brand color y los pendientes en gris. Cada paso tiene botones Volver/Continuar, y Continuar se deshabilita hasta cumplir el mínimo requerido. (`src/domains/onboarding/components/OnboardingWizard.tsx`)
+- **Server action para wizard**: `createCommerceWizard` que retorna `{ commerceId, slug }` en vez de hacer redirect, permitiendo que el wizard controle el flujo. (`src/domains/onboarding/actions/create-commerce-wizard.ts`)
+- **Server action para obtener servicios**: `getCommerceServices` para que el paso 3 del wizard cargue los servicios creados. (`src/domains/onboarding/actions/get-commerce-services.ts`)
+- **Prop `disabled` en Button compartido**: Ahora los botones pueden deshabilitarse visualmente sin usar `loading`. (`src/shared/components/Button.tsx`)
+
+### Fixed
+
+- **Checkboxes de servicios en ProfessionalForm**: Los checkboxes solo permitían seleccionar el primer servicio. Causa: Chakra v3's `Checkbox.HiddenInput` (Ark UI) no genera `<input type="checkbox" name="service_ids">` nativo, por lo que `formData.getAll("service_ids")` solo recibía un valor. Reemplazado por `<input type="checkbox">` nativo HTML con soporte de selección múltiple. (`src/domains/professionals/components/ProfessionalForm.tsx`)
+

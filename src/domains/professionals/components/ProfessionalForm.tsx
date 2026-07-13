@@ -6,7 +6,6 @@ import {
   Text,
   Field,
   Input as ChakraInput,
-  Checkbox,
   Grid,
 } from "@chakra-ui/react";
 import { Button } from "@/shared/components/Button";
@@ -89,25 +88,34 @@ export function ProfessionalForm({
             {services.map((service) => {
               const checked = professional?.service_ids?.includes(service.id) ?? false;
               return (
-                <Checkbox.Root
+                <label
                   key={service.id}
-                  name="service_ids"
-                  value={service.id}
-                  defaultChecked={checked}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "8px 12px",
+                    border: "1px solid var(--chakra-colors-gray-200)",
+                    borderRadius: "8px",
+                    cursor: "pointer",
+                  }}
                 >
-                  <Checkbox.HiddenInput />
-                  <Checkbox.Control />
-                  <Checkbox.Label>
-                    <Box as="span">{service.name}</Box>
-                    <Box as="span" fontSize="xs" color="gray.400" ml={1}>
-                      ({service.duration_minutes} min
-                      {service.price != null
-                        ? ` · $${service.price.toFixed(2)}`
-                        : ""}
-                      )
-                    </Box>
-                  </Checkbox.Label>
-                </Checkbox.Root>
+                  <input
+                    type="checkbox"
+                    name="service_ids"
+                    value={service.id}
+                    defaultChecked={checked}
+                    style={{ accentColor: "var(--brand, #18181b)" }}
+                  />
+                  <Box as="span">{service.name}</Box>
+                  <Box as="span" fontSize="xs" color="gray.400" ml={1}>
+                    ({service.duration_minutes} min
+                    {service.price != null
+                      ? ` · $${service.price.toFixed(2)}`
+                      : ""}
+                    )
+                  </Box>
+                </label>
               );
             })}
           </Box>

@@ -13,6 +13,7 @@ type ButtonProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  disabled?: boolean;
   children?: React.ReactNode;
   type?: "button" | "submit" | "reset";
   width?: string;
