@@ -76,9 +76,9 @@ export function DashboardGrid({ commerceId, commerceSlug, todayCount, weekCount,
         href={`/dashboard/commerce/${commerceSlug}/exports`}
       />
       <InfoCard
-        title="Bloques de tiempo"
+        title="Bloqueos de agenda"
         value={blockedCount}
-        description="Bloques cargados en profesionales"
+        description="Bloqueos cargados en profesionales"
         href={`/dashboard/commerce/${commerceSlug}/availability`}
       />
     </Box>

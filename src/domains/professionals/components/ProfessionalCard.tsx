@@ -2,6 +2,7 @@
 
 import { useState, useActionState } from "react";
 import { Box, Text, Badge, IconButton, Tag } from "@chakra-ui/react";
+import { CardBox } from "@/shared/components/CardBox";
 import { toggleProfessional } from "@/domains/professionals/actions/toggle-professional";
 import { deleteProfessional } from "@/domains/professionals/actions/delete-professional";
 import { ProfessionalForm } from "@/domains/professionals/components/ProfessionalForm";
@@ -31,14 +32,14 @@ export function ProfessionalCard({
 
   if (editing) {
     return (
-      <Box borderWidth={1} borderColor="gray.200" rounded="lg" p={4}>
+      <CardBox p={4}>
         <ProfessionalForm
           commerceId={commerceId}
           services={services}
           professional={professional}
           onSuccess={() => setEditing(false)}
         />
-      </Box>
+      </CardBox>
     );
   }
 
@@ -47,10 +48,7 @@ export function ProfessionalCard({
     .filter((s): s is Service => !!s);
 
   return (
-    <Box
-      borderWidth={1}
-      borderColor="gray.200"
-      rounded="lg"
+    <CardBox
       p={4}
       display="flex"
       flexDir="column"
@@ -130,6 +128,6 @@ export function ProfessionalCard({
           {deleteState.error}
         </Text>
       ) : null}
-    </Box>
+    </CardBox>
   );
 }

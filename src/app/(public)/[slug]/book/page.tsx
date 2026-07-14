@@ -7,12 +7,12 @@ import { BookingForm } from "@/domains/booking/components/BookingForm";
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ service?: string; professional?: string }>;
+  searchParams: Promise<{ service?: string; professional?: string; start?: string }>;
 };
 
 export default async function BookPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { service: preselectedServiceId, professional: preselectedProfessionalId } = await searchParams;
+  const { service: preselectedServiceId, professional: preselectedProfessionalId, start: preselectedStart } = await searchParams;
 
   const commerce = await getCommerceBySlug(slug);
   if (!commerce) notFound();
@@ -47,6 +47,7 @@ export default async function BookPage({ params, searchParams }: Props) {
       </Box>
 
       <BookingForm
+        commerceSlug={slug}
         commerceId={commerce.id}
         services={activeServices.map((s) => ({
           id: s.id,
@@ -60,6 +61,7 @@ export default async function BookPage({ params, searchParams }: Props) {
         }))}
         preselectedServiceId={preselectedServiceId}
         preselectedProfessionalId={preselectedProfessionalId}
+        preselectedStart={preselectedStart}
       />
     </Container>
   );

@@ -5,6 +5,7 @@ import { getProfessionalsByCommerce } from "@/domains/professionals/lib/get-prof
 import { getServicesByCommerce } from "@/domains/services/lib/get-services";
 import { ExportForm } from "@/domains/exports/components/ExportForm";
 import { Box, Heading, Text, Container } from "@chakra-ui/react";
+import { CardBox } from "@/shared/components/CardBox";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -31,14 +32,14 @@ export default async function DashboardExportsPage({ params }: Props) {
         </Text>
       </Box>
 
-      <Box borderWidth="1px" borderRadius="lg" p={6} bg="white">
+      <CardBox p={6}>
         <ExportForm
           commerceId={commerce.id}
           commerceSlug={commerce.slug}
           professionals={professionals.map((p) => ({ id: p.id, name: p.name }))}
           services={services.map((s) => ({ id: s.id, name: s.name }))}
         />
-      </Box>
+      </CardBox>
     </Container>
   );
 }

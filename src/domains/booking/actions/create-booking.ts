@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/infra/supabase/server";
 import { logger } from "@/infra/logging/logger";
 import { upsertCustomer } from "@/domains/booking/lib/get-customers";
-import { isSlotAvailable } from "@/domains/booking/lib/is-slot-available";
 import { dispatchNotification } from "@/domains/notifications/lib/dispatch";
 
 export async function createBooking(
@@ -90,14 +89,15 @@ export async function createBooking(
     return { error: "Servicio no encontrado o inactivo", bookingId: undefined };
   }
 
-  const available = await isSlotAvailable(
-    professionalId,
-    startDatetimeISO,
-    endDatetime,
-  );
+  const { data: assignment } = await supabase
+    .from("professional_services")
+    .select("professional_id, service_id")
+    .eq("professional_id", professionalId)
+    .eq("service_id", serviceId)
+    .maybeSingle();
 
-  if (!available) {
-    return { error: "Este horario ya no está disponible", bookingId: undefined };
+  if (!assignment) {
+    return { error: "El profesional no está asignado a este servicio", bookingId: undefined };
   }
 
   let customer;
@@ -112,40 +112,41 @@ export async function createBooking(
     return { error: "Error al crear o encontrar el cliente", bookingId: undefined };
   }
 
-  const { data: booking, error } = await supabase
-    .from("bookings")
-    .insert({
-      commerce_id: commerceId,
-      customer_id: customer.id,
-      professional_id: professionalId,
-      service_id: serviceId,
-      start_datetime: startDatetimeISO,
-      end_datetime: endDatetime,
-      status: "pending",
-      notes: notes?.trim() || null,
-    })
-    .select("id")
-    .single();
+  const { data: rpcResult, error: rpcError } = await supabase.rpc("insert_booking", {
+    p_commerce_id: commerceId,
+    p_customer_id: customer.id,
+    p_professional_id: professionalId,
+    p_service_id: serviceId,
+    p_start_datetime: startDatetimeISO,
+    p_end_datetime: endDatetime,
+    p_notes: notes?.trim() || null,
+  });
 
-  if (error) {
-    logger.error("Booking creation failed", { error: error.message });
-    return { error: error.message, bookingId: undefined };
+  if (rpcError) {
+    logger.error("Booking creation failed", { error: rpcError.message });
+    return { error: rpcError.message, bookingId: undefined };
+  }
+
+  const result = rpcResult as { ok: boolean; booking_id?: string; error?: string };
+
+  if (!result.ok) {
+    return { error: result.error ?? "Error al crear la reserva", bookingId: undefined };
   }
 
   logger.info("Booking created", {
-    bookingId: booking.id,
+    bookingId: result.booking_id,
     commerceId,
     professionalId,
   });
 
-  dispatchNotification(booking.id, "confirmation").catch((err) =>
+  dispatchNotification(result.booking_id!, "confirmation").catch((err) =>
     logger.warn("Confirmation notification failed", {
-      bookingId: booking.id,
+      bookingId: result.booking_id,
       error: err instanceof Error ? err.message : "Unknown",
     }),
   );
 
   revalidatePath(`/dashboard/commerce/[slug]/bookings`);
   revalidatePath(`/dashboard/commerce/[slug]/calendar`);
-  return { error: null, bookingId: booking.id };
+  return { error: null, bookingId: result.booking_id };
 }

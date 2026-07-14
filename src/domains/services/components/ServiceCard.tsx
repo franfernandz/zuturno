@@ -2,6 +2,7 @@
 
 import { useState, useActionState } from "react";
 import { Box, Text, Grid, Badge, IconButton } from "@chakra-ui/react";
+import { CardBox } from "@/shared/components/CardBox";
 import { toggleService } from "@/domains/services/actions/toggle-service";
 import { deleteService } from "@/domains/services/actions/delete-service";
 import { ServiceForm } from "@/domains/services/components/ServiceForm";
@@ -23,21 +24,18 @@ export function ServiceCard({ service, commerceId }: Props) {
 
   if (editing) {
     return (
-      <Box borderWidth={1} borderColor="gray.200" rounded="lg" p={4}>
+      <CardBox p={4}>
         <ServiceForm
           commerceId={commerceId}
           service={service}
           onSuccess={() => setEditing(false)}
         />
-      </Box>
+      </CardBox>
     );
   }
 
   return (
-    <Box
-      borderWidth={1}
-      borderColor="gray.200"
-      rounded="lg"
+    <CardBox
       p={4}
       display="flex"
       flexDir="column"
@@ -115,6 +113,6 @@ export function ServiceCard({ service, commerceId }: Props) {
           {deleteState.error}
         </Text>
       ) : null}
-    </Box>
+    </CardBox>
   );
 }

@@ -15,6 +15,7 @@ import {
   NativeSelect,
 } from "@chakra-ui/react";
 import { Button } from "@/shared/components/Button";
+import { CardBox } from "@/shared/components/CardBox";
 import { getCalendarBookings } from "@/domains/booking/actions/get-calendar-bookings";
 import { updateBookingStatus } from "@/domains/booking/actions/update-booking-status";
 import { cancelBooking } from "@/domains/booking/actions/cancel-booking";
@@ -46,7 +47,10 @@ function getWeekStart(date: Date): Date {
 }
 
 function formatDate(d: Date): string {
-  return d.toISOString().slice(0, 10);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function slotIndex(dt: Date): number {
@@ -132,9 +136,6 @@ export function CalendarView({
 
   const { toast } = useToast();
   const shownBookingRef = useRef<string | undefined>(undefined);
-  const prevCancelError = useRef<string | null>(null);
-  const prevDeleteError = useRef<string | null>(null);
-  const prevUpdateError = useRef<string | null>(null);
 
   useEffect(() => {
     if (createState.bookingId && createState.bookingId !== shownBookingRef.current) {
@@ -149,24 +150,21 @@ export function CalendarView({
   }, [createState.bookingId, currentDate, toast]);
 
   useEffect(() => {
-    if (cancelState.error === null && cancelState.error !== prevCancelError.current) {
-      prevCancelError.current = cancelState.error;
+    if (cancelState.error === null) {
       setSelectedBooking(null);
       startTransition(() => fetchBookings(currentDate));
     }
   }, [cancelState, currentDate]);
 
   useEffect(() => {
-    if (deleteState.error === null && deleteState.error !== prevDeleteError.current) {
-      prevDeleteError.current = deleteState.error;
+    if (deleteState.error === null) {
       setSelectedBooking(null);
       startTransition(() => fetchBookings(currentDate));
     }
   }, [deleteState, currentDate]);
 
   useEffect(() => {
-    if (updateState.error === null && updateState.error !== prevUpdateError.current) {
-      prevUpdateError.current = updateState.error;
+    if (updateState.error === null) {
       startTransition(() => fetchBookings(currentDate));
     }
   }, [updateState, currentDate]);
@@ -283,7 +281,7 @@ export function CalendarView({
 
       {/* New Booking Form */}
       {showNewForm && (
-        <Box borderWidth="1px" borderRadius="lg" p={4} bg="gray.50">
+        <CardBox p={4} bg="gray.50" noHover>
           <Heading size="sm" mb={3}>
             Nueva Reserva Manual
           </Heading>
@@ -362,7 +360,7 @@ export function CalendarView({
               )}
             </Stack>
           </form>
-        </Box>
+        </CardBox>
       )}
 
       {/* Calendar Grid */}
@@ -503,7 +501,7 @@ export function CalendarView({
 
       {/* Selected Booking Detail */}
       {selectedBooking && (
-        <Box borderWidth="1px" borderRadius="lg" p={4}>
+        <CardBox p={4}>
           <Heading size="sm" mb={3}>
             Detalles de la Reserva
           </Heading>
@@ -621,7 +619,7 @@ export function CalendarView({
               </form>
             </HStack>
           )}
-        </Box>
+        </CardBox>
       )}
     </VStack>
   );

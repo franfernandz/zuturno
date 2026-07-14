@@ -1,4 +1,5 @@
-import { Box, Heading, Text, Input, Container, Stack, Card } from "@chakra-ui/react";
+import { Box, Heading, Text, Input, Container, Stack } from "@chakra-ui/react";
+import { CardBox } from "@/shared/components/CardBox";
 import Link from "next/link";
 import { searchCommerces } from "@/domains/discovery/lib/search-commerces";
 
@@ -48,12 +49,12 @@ export default async function SearchPage({ searchParams }: Props) {
         {results.length > 0 ? (
           <Stack gap={3}>
             {results.map((c) => (
-              <Card.Root key={c.id} asChild>
+              <CardBox key={c.id} asChild>
                 <Link
                   href={`/${c.slug}`}
                   style={{ textDecoration: "none" }}
                 >
-                  <Card.Body>
+                  <div>
                     <Text fontWeight="medium" color="gray.900">
                       {c.name}
                     </Text>
@@ -64,9 +65,9 @@ export default async function SearchPage({ searchParams }: Props) {
                           .join(", ")}
                       </Text>
                     ) : null}
-                  </Card.Body>
+                  </div>
                 </Link>
-              </Card.Root>
+              </CardBox>
             ))}
           </Stack>
         ) : null}

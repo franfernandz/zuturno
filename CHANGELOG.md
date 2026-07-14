@@ -102,12 +102,13 @@ Primera versión completa de Zuturno — plataforma de gestión de turnos para p
 
 ### Known Issues
 
-- Race condition en slot locking: `is-slot-available` + insert no es atómico. Aceptable para MVP.
 - Sin feedback de éxito en 5 forms de settings (Profile, Contact, Location, Branding, Notifications)
 - Sin recordatorios automáticos (templates listos, falta scheduler)
 - **Datos existentes corruptos**: Reservas creadas antes de v1.2.0 tienen `start_datetime` y `end_datetime` inconsistentes (3.5h de diferencia real en DB). Requiere migración SQL para corregir bookings existentes. Ver `supabase/migrations/003_fix_booking_timezones.sql`.
 
 ---
+
+## v1.5.0
 
 ## v1.3.0
 
@@ -123,4 +124,43 @@ Primera versión completa de Zuturno — plataforma de gestión de turnos para p
 ### Fixed
 
 - **Checkboxes de servicios en ProfessionalForm**: Los checkboxes solo permitían seleccionar el primer servicio. Causa: Chakra v3's `Checkbox.HiddenInput` (Ark UI) no genera `<input type="checkbox" name="service_ids">` nativo, por lo que `formData.getAll("service_ids")` solo recibía un valor. Reemplazado por `<input type="checkbox">` nativo HTML con soporte de selección múltiple. (`src/domains/professionals/components/ProfessionalForm.tsx`)
+
+---
+
+## v1.4.0
+
+2026-07-13
+
+### Added
+
+- **Public booking widget en landing**: Nuevo componente `PublicBookingWidget` en `/[slug]` que permite seleccionar servicio + profesional + fecha y ver slots disponibles sin salir de la página. Al hacer clic en un slot, redirige a `/[slug]/book` con los parámetros pre-seleccionados. (`src/domains/booking/components/PublicBookingWidget.tsx`, `src/app/(public)/[slug]/page.tsx`)
+- **Self-serve booking management**: Página `/[slug]/book/[id]` ahora permite al cliente confirmar (pendiente → confirmada) o cancelar (cualquier estado → cancelada) su propia reserva sin autenticación. Nuevas server actions `publicConfirmBooking` y `publicCancelBooking` que operan solo con el ID de la reserva. (`src/domains/booking/components/BookingConfirmation.tsx`, `src/domains/booking/actions/public-confirm-booking.ts`, `src/domains/booking/actions/public-cancel-booking.ts`, `src/app/(public)/[slug]/book/[id]/page.tsx`)
+- **Auto-refresh en CalendarView y BookingCard**: Al crear, cancelar, confirmar o eliminar una reserva, el calendario y la tarjeta de confirmación se refrescan automáticamente sin recarga manual. (`src/domains/booking/components/CalendarView.tsx`, `src/domains/booking/components/BookingCard.tsx`)
+- **Atomic booking insert con unique constraint**: Nueva migration `003_atomic_booking_insert.sql` que agrega un partial unique index `idx_bookings_unique_active_slot` sobre `(professional_id, start_datetime)` para bookings no cancelados, y un RPC `insert_booking` que verifica disponibilidad e inserta atómicamente. Elimina la race condition TOCTOU. (`supabase/migrations/003_atomic_booking_insert.sql`, `src/domains/booking/actions/create-booking.ts`)
+- **Validación professional→service en booking creation**: Al crear una reserva se verifica que el profesional esté asignado al servicio en la tabla `professional_services`. (`src/domains/booking/actions/create-booking.ts`)
+- **Auth check en getCommerceServices**: La server action `getCommerceServices` ahora verifica autenticación y ownership del comercio antes de devolver servicios. (`src/domains/onboarding/actions/get-commerce-services.ts`)
+
+### Fixed
+
+- **TOCTOU race condition (HIGH)**: La verificación de disponibilidad y el insert de la reserva ahora son atómicos mediante el RPC `insert_booking`, respaldado por un partial unique index en la DB. Elimina la posibilidad de doble reserva bajo carga concurrente. (`supabase/migrations/003_atomic_booking_insert.sql`, `src/domains/booking/actions/create-booking.ts`)
+- **Timezone bug en CalendarView**: `formatDate` usaba `toISOString().slice(0,10)` que devuelve fecha UTC. Reemplazado por `getFullYear/getMonth/getDate` local para mostrar fechas correctas en timezones positivas. (`src/domains/booking/components/CalendarView.tsx`)
+- **Email no marcado como required en BookingForm**: Agregado `required` al `Field.Root` de correo electrónico en el formulario de reserva pública. (`src/domains/booking/components/BookingForm.tsx`)
+- **Null dereference potencial en BookingConfirmation**: Accesos a `booking.service.name`, `booking.professional.name`, `booking.customer.name` ahora tienen fallbacks con optional chaining. (`src/domains/booking/components/BookingConfirmation.tsx`)
+- **Botón "Confirmar Reserva" → "Crear Reserva"**: El texto del botón en BookingForm ahora refleja que la reserva se crea en estado `pending`, no `confirmed`. También se migró el import a `@/shared/components/Button`. (`src/domains/booking/components/BookingForm.tsx`)
+
+### Changed
+
+- `getAvailableSlotsForBooking` ahora acepta `timezoneOffset` del cliente y construye fechas con `Date.UTC()` para producir slots correctos independientemente de la timezone del servidor. (`src/domains/booking/actions/get-available-slots.ts`)
+- `BookingForm` redirige a `/${slug}/book/{id}` en vez de `/book/{id}` tras crear la reserva. (`src/domains/booking/components/BookingForm.tsx`)
+- `create-booking.ts` reemplazó `isSlotAvailable` + `insert` por `supabase.rpc("insert_booking")` para operación atómica. (`src/domains/booking/actions/create-booking.ts`)
+
+### Removed
+
+- Dependencia de `isSlotAvailable` en `create-booking.ts` — la verificación ahora es parte del RPC atómico.
+
+### Known Issues
+
+- Sin feedback de éxito en 5 forms de settings (Profile, Contact, Location, Branding, Notifications)
+- Sin recordatorios automáticos (templates listos, falta scheduler)
+- **Datos existentes corruptos**: Reservas creadas antes de v1.2.0 tienen `start_datetime` y `end_datetime` inconsistentes (3.5h de diferencia real en DB). Requiere migración SQL para corregir bookings existentes. Ver `supabase/migrations/003_fix_booking_timezones.sql`.
 

@@ -23,7 +23,7 @@ export async function deleteRule(
     .eq("id", ruleId)
     .maybeSingle();
 
-  if (!rule) return { error: "Regla no encontrada" };
+  if (!rule) return { error: "Horario no encontrado" };
 
   const { data: professional } = await supabase
     .from("professionals")

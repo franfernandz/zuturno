@@ -73,7 +73,7 @@ export function BlockedTimeForm({ professionals }: Props) {
         </Text>
       ) : null}
       <Button type="submit" loading={pending}>
-        Agregar bloque de tiempo
+        Agregar bloqueo
       </Button>
     </form>
   );

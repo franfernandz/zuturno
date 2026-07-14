@@ -58,7 +58,7 @@ export default async function DashboardLayout({
                     textDecoration: "none",
                   }}
                 >
-                  Panel
+                  Panel Principal
                 </Link>
                 <Link
                   href={`/dashboard/commerce/${commerce.slug}/services`}
@@ -174,7 +174,7 @@ export default async function DashboardLayout({
               <Avatar name={commerce.name} logoUrl={commerce.logo_url} size={28} />
             ) : null}
             <Text fontSize="sm" color="gray.500">
-              {commerce ? commerce.name : "Panel"}
+              {commerce ? commerce.name : "Panel Principal"}
             </Text>
           </HStack>
         </Box>

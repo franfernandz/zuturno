@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { useRouter } from "next/navigation";
 import type { BookingWithRelations, BookingStatus } from "@/domains/booking/types";
 import { Box, Text, Stack, Badge, Button, HStack } from "@chakra-ui/react";
+import { CardBox } from "@/shared/components/CardBox";
 import { cancelBooking } from "@/domains/booking/actions/cancel-booking";
 import { updateBookingStatus } from "@/domains/booking/actions/update-booking-status";
 
@@ -44,12 +46,23 @@ export function BookingCard({
   booking: BookingWithRelations;
   showActions?: boolean;
 }) {
-  const [updateState, updateAction] = useActionState(updateBookingStatus, {
-    error: null as string | null,
-  });
-  const [cancelState, cancelAction] = useActionState(cancelBooking, {
-    error: null as string | null,
-  });
+  const router = useRouter();
+  const [updateState, updateAction] = useActionState(
+    async (prev: { error: string | null }, fd: FormData) => {
+      const result = await updateBookingStatus(prev, fd);
+      if (!result.error) router.refresh();
+      return result;
+    },
+    { error: null as string | null },
+  );
+  const [cancelState, cancelAction] = useActionState(
+    async (prev: { error: string | null }, fd: FormData) => {
+      const result = await cancelBooking(prev, fd);
+      if (!result.error) router.refresh();
+      return result;
+    },
+    { error: null as string | null },
+  );
 
   const start = new Date(booking.start_datetime);
   const end = new Date(booking.end_datetime);
@@ -57,7 +70,7 @@ export function BookingCard({
   const canCancel = showActions && booking.status !== "cancelled" && booking.status !== "completed";
 
   return (
-    <Box borderWidth="1px" borderRadius="lg" p={4}>
+    <CardBox p={4}>
       <Stack spaceY={2}>
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Text fontWeight="bold">
@@ -118,6 +131,6 @@ export function BookingCard({
           </Text>
         )}
       </Stack>
-    </Box>
+    </CardBox>
   );
 }

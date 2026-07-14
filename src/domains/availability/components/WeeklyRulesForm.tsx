@@ -80,7 +80,7 @@ export function WeeklyRulesForm({ professionals }: Props) {
         </Text>
       ) : null}
       <Button type="submit" loading={pending}>
-        Agregar regla
+        Agregar horario
       </Button>
     </form>
   );

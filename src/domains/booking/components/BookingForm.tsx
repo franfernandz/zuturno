@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import {
-  Button,
   Field,
   Input,
   NativeSelect,
@@ -11,21 +10,26 @@ import {
 } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import { createBooking } from "@/domains/booking/actions/create-booking";
+import { Button } from "@/shared/components/Button";
 
 type PublicBookingFormProps = {
+  commerceSlug: string;
   commerceId: string;
   services: { id: string; name: string; duration_minutes: number; price: number | null }[];
   professionals: { id: string; name: string }[];
   preselectedServiceId?: string;
   preselectedProfessionalId?: string;
+  preselectedStart?: string;
 };
 
 export function BookingForm({
+  commerceSlug,
   commerceId,
   services,
   professionals,
   preselectedServiceId,
   preselectedProfessionalId,
+  preselectedStart,
 }: PublicBookingFormProps) {
   const router = useRouter();
 
@@ -34,12 +38,16 @@ export function BookingForm({
       fd.set("commerce_id", commerceId);
       const result = await createBooking(_prev, fd);
       if (!result.error && result.bookingId) {
-        router.push(`/book/${result.bookingId}`);
+        router.push(`/${commerceSlug}/book/${result.bookingId}`);
       }
       return result;
     },
     { error: null, bookingId: undefined },
   );
+
+  const defaultDatetime = preselectedStart
+    ? new Date(preselectedStart).toISOString().slice(0, 16)
+    : undefined;
 
   return (
     <form action={formAction} style={{ maxWidth: "448px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -82,6 +90,7 @@ export function BookingForm({
           <Input
             type="datetime-local"
             name="start_datetime"
+            defaultValue={defaultDatetime}
             min={new Date().toISOString().slice(0, 16)}
           />
         </Field.Root>
@@ -91,7 +100,7 @@ export function BookingForm({
           <Input name="customer_name" placeholder="Juan Pérez" />
         </Field.Root>
 
-        <Field.Root>
+        <Field.Root required>
           <Field.Label>Correo electrónico</Field.Label>
           <Input name="customer_email" type="email" placeholder="juan@ejemplo.com" />
         </Field.Root>
@@ -113,8 +122,8 @@ export function BookingForm({
         </Text>
       )}
 
-      <Button type="submit" loading={pending} colorPalette="blue" w="full">
-        Confirmar Reserva
+      <Button type="submit" loading={pending} width="100%">
+        Crear Reserva
       </Button>
     </form>
   );

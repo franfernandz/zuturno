@@ -31,7 +31,7 @@ export function MobileNav({ commerceSlug, commerceName, userEmail }: Props) {
 
   const links: NavLink[] = commerceSlug
     ? [
-        { href: "/dashboard", label: "Panel" },
+        { href: "/dashboard", label: "Panel Principal" },
         { href: `/dashboard/commerce/${commerceSlug}/services`, label: "Servicios" },
         { href: `/dashboard/commerce/${commerceSlug}/professionals`, label: "Profesionales" },
         { href: `/dashboard/commerce/${commerceSlug}/availability`, label: "Disponibilidad" },

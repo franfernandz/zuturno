@@ -29,16 +29,16 @@ export default async function AvailabilityPage({ params }: Props) {
     <Box display="flex" flexDir="column" gap={8}>
       <section>
         <Heading size="lg" fontWeight="semibold" color="gray.900">
-          Disponibilidad
+          Gestión horaria de personal
         </Heading>
         <Text fontSize="sm" color="gray.500" mb={4}>
-          Configura horarios semanales y bloques de tiempo para tus profesionales
+          Administra los horarios de tus profesionales: define horarios semanales recurrentes y bloquea días o rangos específicos para ausencias, almuerzos o feriados.
         </Text>
       </section>
 
       <section>
         <Heading size="md" fontWeight="semibold" color="gray.900" mb={4}>
-          Reglas semanales
+          Horarios semanales
         </Heading>
         <WeeklyRulesList rules={rules} />
       </section>
@@ -47,7 +47,7 @@ export default async function AvailabilityPage({ params }: Props) {
 
       <section>
         <Heading size="md" fontWeight="semibold" color="gray.900" mb={4}>
-          Agregar regla semanal
+          Agregar horario semanal
         </Heading>
         <WeeklyRulesForm professionals={professionals} />
       </section>
@@ -56,7 +56,7 @@ export default async function AvailabilityPage({ params }: Props) {
 
       <section>
         <Heading size="md" fontWeight="semibold" color="gray.900" mb={4}>
-          Bloques de tiempo
+          Bloqueos de agenda
         </Heading>
         <BlockedTimeList blockedTimes={blockedTimes} />
       </section>
@@ -65,7 +65,7 @@ export default async function AvailabilityPage({ params }: Props) {
 
       <section>
         <Heading size="md" fontWeight="semibold" color="gray.900" mb={4}>
-          Agregar bloque de tiempo
+          Agregar bloqueo de agenda
         </Heading>
         <BlockedTimeForm professionals={professionals} />
       </section>

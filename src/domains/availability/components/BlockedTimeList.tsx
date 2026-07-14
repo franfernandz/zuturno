@@ -1,4 +1,5 @@
-import { Box, Text, IconButton } from "@chakra-ui/react";
+import { Text, IconButton } from "@chakra-ui/react";
+import { CardBox } from "@/shared/components/CardBox";
 import { deleteBlockedTimeForm } from "@/domains/availability/actions/delete-blocked-time";
 import type { BlockedTime } from "@/domains/availability/types";
 
@@ -20,35 +21,28 @@ function formatDate(iso: string): string {
 export function BlockedTimeList({ blockedTimes }: Props) {
   if (blockedTimes.length === 0) {
     return (
-      <Box
-        borderWidth={1}
-        borderColor="gray.200"
-        rounded="lg"
-        p={8}
-        textAlign="center"
-      >
+      <CardBox p={8} textAlign="center">
         <Text fontSize="sm" color="gray.400">
-          No hay bloques de tiempo aún.
+          No hay bloqueos de agenda aún.
         </Text>
-      </Box>
+      </CardBox>
     );
   }
 
   return (
-    <Box display="flex" flexDir="column" gap={2}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
       {blockedTimes.map((bt) => (
-        <Box
+        <CardBox
           key={bt.id}
-          borderWidth={1}
-          borderColor="gray.200"
-          rounded="md"
           px={4}
           py={3}
           display="flex"
           alignItems="center"
           justifyContent="space-between"
+          mx={0}
+          my={0}
         >
-          <Box display="flex" alignItems="center" gap={3}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
             <Text fontSize="sm" fontWeight="medium" color="gray.900">
               {bt.professional_name}
             </Text>
@@ -60,20 +54,21 @@ export function BlockedTimeList({ blockedTimes }: Props) {
                 ({bt.reason})
               </Text>
             ) : null}
-          </Box>
+          </div>
+
           <form action={deleteBlockedTimeForm}>
             <input type="hidden" name="blocked_time_id" value={bt.id} />
             <IconButton
               type="submit"
               variant="ghost"
               size="sm"
-              aria-label="Eliminar bloque de tiempo"
+              aria-label="Eliminar bloqueo"
             >
               🗑
             </IconButton>
           </form>
-        </Box>
+        </CardBox>
       ))}
-    </Box>
+    </div>
   );
 }

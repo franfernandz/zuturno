@@ -23,7 +23,7 @@ export async function deleteBlockedTime(
     .eq("id", blockedTimeId)
     .maybeSingle();
 
-  if (!blocked) return { error: "Bloque de tiempo no encontrado" };
+  if (!blocked) return { error: "Bloqueo no encontrado" };
 
   const { data: professional } = await supabase
     .from("professionals")
