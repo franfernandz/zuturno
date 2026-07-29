@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Box, Text, Field, Input as ChakraInput } from "@chakra-ui/react";
 import { Button } from "@/shared/components/Button";
+import { slugify } from "@/shared/lib/slug";
 import { getAvailableSlotsForBooking, type AvailableTimeSlot } from "@/domains/booking/actions/get-available-slots";
 import type { Service } from "@/domains/services/types";
 import type { ProfessionalWithServiceIds } from "@/domains/professionals/types";
@@ -32,6 +33,16 @@ function formatDate(date: Date): string {
 
 function todayStr(): string {
   return formatDate(new Date());
+}
+
+function utcIsoToCompact(iso: string): string {
+  const d = new Date(iso);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  const h = String(d.getUTCHours()).padStart(2, "0");
+  const min = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${y}${m}${day}T${h}${min}Z`;
 }
 
 export function PublicBookingWidget({ commerceSlug, services, professionals }: Props) {
@@ -73,8 +84,14 @@ export function PublicBookingWidget({ commerceSlug, services, professionals }: P
 
   const handleSlotClick = (slot: AvailableTimeSlot) => {
     setSelectedSlot(slot.start);
+    const service = services.find((s) => s.id === selectedServiceId);
+    const professional = professionals.find((p) => p.id === selectedProfessionalId);
+    if (!service || !professional) return;
+    const serviceSlug = slugify(service.name);
+    const professionalSlug = slugify(professional.name);
+    const datetime = utcIsoToCompact(slot.start);
     router.push(
-      `/${commerceSlug}/book?service=${selectedServiceId}&professional=${selectedProfessionalId}&start=${slot.start}`,
+      `/${commerceSlug}/book/${serviceSlug}/${professionalSlug}/${datetime}`,
     );
   };
 

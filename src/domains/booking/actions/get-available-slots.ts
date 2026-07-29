@@ -6,24 +6,24 @@ import { getBlockedTimesByProfessional } from "@/domains/availability/lib/get-bl
 import { sliceIntoSlots } from "@/domains/availability/lib/compute-slots";
 import type { AvailabilityRule, BlockedTime, TimeSlot } from "@/domains/availability/types";
 
-function combineDateTimeOffset(
+function localTimeToUTC(
   year: number,
   month: number,
   day: number,
   time: string,
-  offsetMinutes: number,
+  timezoneOffsetMinutes: number,
 ): Date {
   const [hours, minutes] = time.split(":").map(Number);
-  return new Date(Date.UTC(year, month, day, hours, minutes) - offsetMinutes * 60000);
+  return new Date(Date.UTC(year, month, day, hours, minutes) + timezoneOffsetMinutes * 60000);
 }
 
-function computeWindowsOffset(
+function computeWindows(
   rules: AvailabilityRule[],
   blockedTimes: BlockedTime[],
   year: number,
   month: number,
   day: number,
-  offsetMinutes: number,
+  timezoneOffsetMinutes: number,
 ): TimeSlot[] {
   const dateObj = new Date(Date.UTC(year, month, day));
   const dayOfWeek = dateObj.getUTCDay();
@@ -35,18 +35,18 @@ function computeWindowsOffset(
   if (dayRules.length === 0) return [];
 
   const windows: TimeSlot[] = dayRules.map((rule) => ({
-    start: combineDateTimeOffset(year, month, day, rule.start_time, offsetMinutes),
-    end: combineDateTimeOffset(year, month, day, rule.end_time, offsetMinutes),
+    start: localTimeToUTC(year, month, day, rule.start_time, timezoneOffsetMinutes),
+    end: localTimeToUTC(year, month, day, rule.end_time, timezoneOffsetMinutes),
   }));
 
-  const dayStart = new Date(Date.UTC(year, month, day) - offsetMinutes * 60000);
-  const dayEnd = new Date(dayStart.getTime() + 86400000);
+  const dayStartUTC = localTimeToUTC(year, month, day, "00:00", timezoneOffsetMinutes);
+  const dayEndUTC = new Date(dayStartUTC.getTime() + 86400000);
 
   const dayBlocked: TimeSlot[] = blockedTimes
     .filter((bt) => {
       const btStart = new Date(bt.start_datetime);
       const btEnd = new Date(bt.end_datetime);
-      return btStart < dayEnd && btEnd > dayStart;
+      return btStart < dayEndUTC && btEnd > dayStartUTC;
     })
     .map((bt) => ({
       start: new Date(bt.start_datetime),
@@ -104,19 +104,19 @@ export async function getAvailableSlotsForBooking(
     getBlockedTimesByProfessional(professionalId),
   ]);
 
-  const windows = computeWindowsOffset(rules, blockedTimes, year, month, day, timezoneOffset);
+  const windows = computeWindows(rules, blockedTimes, year, month, day, timezoneOffset);
   let slots = sliceIntoSlots(windows, durationMinutes);
 
-  const dayStart = combineDateTimeOffset(year, month, day, "00:00", timezoneOffset);
-  const dayEnd = new Date(dayStart.getTime() + 86400000);
+  const dayStartUTC = localTimeToUTC(year, month, day, "00:00", timezoneOffset);
+  const dayEndUTC = new Date(dayStartUTC.getTime() + 86400000);
 
   const { data: bookings } = await supabase
     .from("bookings")
     .select("start_datetime, end_datetime")
     .eq("professional_id", professionalId)
     .not("status", "eq", "cancelled")
-    .gte("start_datetime", dayStart.toISOString())
-    .lte("start_datetime", dayEnd.toISOString());
+    .gte("start_datetime", dayStartUTC.toISOString())
+    .lte("start_datetime", dayEndUTC.toISOString());
 
   if (bookings && bookings.length > 0) {
     slots = slots.filter((slot) => {

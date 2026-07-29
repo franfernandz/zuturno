@@ -21,6 +21,7 @@ import { updateBookingStatus } from "@/domains/booking/actions/update-booking-st
 import { cancelBooking } from "@/domains/booking/actions/cancel-booking";
 import { deleteBooking } from "@/domains/booking/actions/delete-booking";
 import { createBooking } from "@/domains/booking/actions/create-booking";
+import { exportWeeklyIcs } from "@/domains/booking/actions/export-weekly-ics";
 import { useToast } from "@/shared/components/ToastProvider";
 import type { BookingWithRelations } from "@/domains/booking/types";
 
@@ -134,6 +135,13 @@ export function CalendarView({
     { error: null, bookingId: undefined } as { error: null; bookingId: undefined },
   );
 
+  const [exportState, exportAction] = useActionState(exportWeeklyIcs, {
+    error: null as string | null,
+    icsContent: null as string | null,
+  });
+
+  const weekLabel = `${days[0].toLocaleDateString("en", { month: "short", day: "numeric" })} — ${days[6].toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}`;
+
   const { toast } = useToast();
   const shownBookingRef = useRef<string | undefined>(undefined);
 
@@ -168,6 +176,24 @@ export function CalendarView({
       startTransition(() => fetchBookings(currentDate));
     }
   }, [updateState, currentDate]);
+
+  useEffect(() => {
+    if (exportState.icsContent) {
+      const blob = new Blob([exportState.icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      window.open(
+        `https://calendar.google.com/calendar/u/0/r/day?tab=wc`,
+        "_blank",
+      );
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `reservas-${weekLabel.replace(/\s/g, "-")}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+  }, [exportState.icsContent, weekLabel]);
 
   function fetchBookings(date: Date) {
     const fd = new FormData();
@@ -234,8 +260,6 @@ export function CalendarView({
     setShowNewForm(false);
   }
 
-  const weekLabel = `${days[0].toLocaleDateString("en", { month: "short", day: "numeric" })} — ${days[6].toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" })}`;
-
   const gridHeight = TOTAL_SLOTS * SLOT_H;
 
   return (
@@ -261,6 +285,23 @@ export function CalendarView({
           <Text fontWeight="medium" fontSize="sm" minW="200px">
             {weekLabel}
           </Text>
+          <form action={exportAction} style={{ display: "inline-flex" }}>
+            <input type="hidden" name="commerce_id" value={commerceId} />
+            <input type="hidden" name="start_date" value={days[0].toISOString()} />
+            <input type="hidden" name="end_date" value={(() => {
+              const end = new Date(days[6]);
+              end.setHours(23, 59, 59, 999);
+              return end.toISOString();
+            })()} />
+            <ChakraButton type="submit" size="sm" colorPalette="orange">
+              Añadir agenda semanal a Google Calendar
+            </ChakraButton>
+          </form>
+          {exportState.error && (
+            <Text color="fg.error" fontSize="xs" role="alert">
+              {exportState.error}
+            </Text>
+          )}
         </HStack>
         <Button
           size="sm"

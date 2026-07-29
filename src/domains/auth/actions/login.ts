@@ -1,13 +1,14 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { createClient } from "@/infra/supabase/server";
 import { logger } from "@/infra/logging/logger";
 
+type LoginState = { error: string | null; success?: boolean };
+
 export async function login(
-  _prevState: { error: string | null },
+  _prevState: LoginState,
   formData: FormData,
-) {
+): Promise<LoginState> {
   const supabase = await createClient();
 
   const email = formData.get("email") as string;
@@ -24,5 +25,5 @@ export async function login(
   }
 
   logger.info("Login success", { email });
-  redirect("/dashboard");
+  return { error: null, success: true };
 }

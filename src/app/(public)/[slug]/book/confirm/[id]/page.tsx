@@ -23,7 +23,7 @@ export default async function BookingConfirmationPage({ params }: Props) {
   return (
     <Container maxW="600px" py={12} px={6}>
       <Box>
-        <BookingConfirmation booking={booking} commerceSlug={slug} />
+        <BookingConfirmation booking={booking} commerceSlug={slug} commerceName={commerce.name} />
       </Box>
     </Container>
   );

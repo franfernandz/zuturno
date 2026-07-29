@@ -1,11 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
-import { Box, Text, Badge, HStack } from "@chakra-ui/react";
+import {
+  Box,
+  Text,
+  Badge,
+  HStack,
+  Dialog,
+  Portal,
+} from "@chakra-ui/react";
 import { Button } from "@/shared/components/Button";
 import { publicCancelBooking } from "@/domains/booking/actions/public-cancel-booking";
 import { publicConfirmBooking } from "@/domains/booking/actions/public-confirm-booking";
+import {
+  generateSingleBookingIcs,
+  downloadIcs,
+} from "@/shared/lib/ics";
 import type { BookingWithRelations } from "@/domains/booking/types";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -27,18 +39,25 @@ const STATUS_COLORS: Record<string, string> = {
 export function BookingConfirmation({
   booking,
   commerceSlug,
+  commerceName,
 }: {
   booking: BookingWithRelations;
   commerceSlug: string;
+  commerceName: string;
 }) {
   const router = useRouter();
   const start = new Date(booking.start_datetime);
   const end = new Date(booking.end_datetime);
 
+  const [showCalendarPrompt, setShowCalendarPrompt] = useState(false);
+
   const [confirmState, confirmAction, confirmPending] = useActionState(
     async (prev: { error: string | null }, fd: FormData) => {
       const result = await publicConfirmBooking(prev, fd);
-      if (!result.error) router.refresh();
+      if (!result.error) {
+        setShowCalendarPrompt(true);
+        router.refresh();
+      }
       return result;
     },
     { error: null as string | null },
@@ -55,6 +74,31 @@ export function BookingConfirmation({
 
   const canConfirm = booking.status === "pending";
   const canCancel = booking.status !== "cancelled" && booking.status !== "completed";
+
+  function handleAddToCalendar() {
+    const locationParts = [commerceName];
+
+    const ics = generateSingleBookingIcs({
+      uid: booking.id,
+      summary: `${booking.service?.name ?? "Reserva"} - ${booking.professional?.name ?? ""}`,
+      description: [
+        `Servicio: ${booking.service?.name ?? ""}`,
+        `Profesional: ${booking.professional?.name ?? ""}`,
+        `Cliente: ${booking.customer?.name ?? ""}`,
+        booking.customer?.email ? `Email: ${booking.customer.email}` : "",
+        booking.customer?.phone ? `Teléfono: ${booking.customer.phone}` : "",
+      ]
+        .filter(Boolean)
+        .join("\\n"),
+      location: locationParts.filter(Boolean).join(", "),
+      startDatetime: booking.start_datetime,
+      endDatetime: booking.end_datetime,
+      customerEmail: booking.customer?.email,
+    });
+
+    downloadIcs(ics, `reserva-${booking.service?.name ?? "turno"}.ics`);
+    setShowCalendarPrompt(false);
+  }
 
   return (
     <Box>
@@ -135,6 +179,7 @@ export function BookingConfirmation({
           {canConfirm && (
             <form action={confirmAction}>
               <input type="hidden" name="booking_id" value={booking.id} />
+              <input type="hidden" name="commerce_id" value={booking.commerce_id} />
               <Button type="submit" loading={confirmPending}>
                 Confirmar Reserva
               </Button>
@@ -143,6 +188,7 @@ export function BookingConfirmation({
           {canCancel && (
             <form action={cancelAction}>
               <input type="hidden" name="booking_id" value={booking.id} />
+              <input type="hidden" name="commerce_id" value={booking.commerce_id} />
               <Button
                 type="submit"
                 variant="danger"
@@ -169,6 +215,37 @@ export function BookingConfirmation({
           Volver a {booking.service?.name ?? "la reserva"}
         </Button>
       </Box>
+
+      <Dialog.Root
+        open={showCalendarPrompt}
+        onOpenChange={(e) => setShowCalendarPrompt(e.open)}
+      >
+        <Portal>
+          <Dialog.Backdrop />
+          <Dialog.Positioner>
+            <Dialog.Content>
+              <Dialog.Header>
+                <Dialog.Title>Agregar al calendario</Dialog.Title>
+              </Dialog.Header>
+              <Dialog.Body>
+                <Text>
+                  ¿Deseas agregar esta reserva a tu calendario?
+                </Text>
+              </Dialog.Body>
+              <Dialog.Footer>
+                <HStack gap={3}>
+                  <Dialog.CloseTrigger asChild>
+                    <Button variant="ghost">Ahora no</Button>
+                  </Dialog.CloseTrigger>
+                  <Button onClick={handleAddToCalendar}>
+                    Agregar al calendario
+                  </Button>
+                </HStack>
+              </Dialog.Footer>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
     </Box>
   );
 }

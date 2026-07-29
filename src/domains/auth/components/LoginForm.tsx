@@ -1,16 +1,26 @@
 "use client";
 
-import { useActionState } from "react";
+import { useEffect, useActionState } from "react";
+import { useRouter } from "next/navigation";
 import { Text } from "@chakra-ui/react";
 import { Button } from "@/shared/components/Button";
 import { Input } from "@/shared/components/Input";
 import { login } from "@/domains/auth/actions/login";
 
+type LoginState = { error: string | null; success?: boolean };
+
 export function LoginForm() {
-  const [state, formAction, pending] = useActionState(
+  const router = useRouter();
+  const [state, formAction, pending] = useActionState<LoginState, FormData>(
     login,
-    { error: null as string | null },
+    { error: null },
   );
+
+  useEffect(() => {
+    if (state?.success) {
+      router.push("/dashboard");
+    }
+  }, [state?.success, router]);
 
   return (
     <form action={formAction} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>

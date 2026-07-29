@@ -11,15 +11,17 @@ export async function publicCancelBooking(
   const supabase = await createClient();
 
   const bookingId = formData.get("booking_id") as string;
-  if (!bookingId) return { error: "Reserva no especificada" };
+  const commerceId = formData.get("commerce_id") as string;
+  if (!bookingId || !commerceId) return { error: "Campos obligatorios faltantes" };
 
   const { data: booking } = await supabase
     .from("bookings")
-    .select("id, status")
+    .select("id, status, commerce_id")
     .eq("id", bookingId)
     .maybeSingle();
 
   if (!booking) return { error: "Reserva no encontrada" };
+  if (booking.commerce_id !== commerceId) return { error: "Reserva no encontrada" };
   if (booking.status === "cancelled") return { error: "La reserva ya está cancelada" };
   if (booking.status === "completed") return { error: "No se puede cancelar una reserva completada" };
 
@@ -34,6 +36,6 @@ export async function publicCancelBooking(
   }
 
   logger.info("Booking publicly cancelled", { bookingId });
-  revalidatePath(`/[slug]/book/[id]`);
+  revalidatePath(`/[slug]/book/confirm/[id]`);
   return { error: null };
 }

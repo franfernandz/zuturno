@@ -110,6 +110,39 @@ Primera versión completa de Zuturno — plataforma de gestión de turnos para p
 
 ## v1.5.0
 
+2026-07-27
+
+### Added
+
+- **Readable slug URLs for booking flow**: La URL de reserva ahora usa slugs legibles derivados del nombre de servicio y profesional en vez de UUIDs. Formato: `/[slug]/book/[serviceSlug]/[professionalSlug]/[datetime]` donde datetime es `YYYYMMDDTHHmmZ`. (`src/shared/lib/slug.ts`, `src/app/(public)/[slug]/book/[serviceSlug]/[professionalSlug]/[datetime]/page.tsx`)
+- **Booking confirmation route**: Nueva ruta `/[slug]/book/confirm/[id]` separada de la de creación para evitar conflicto de dynamic segments. (`src/app/(public)/[slug]/book/confirm/[id]/page.tsx`)
+- **Commerce ownership verification on public actions**: Las acciones `publicConfirmBooking` y `publicCancelBooking` ahora verifican que la reserva pertenezca al comercio indicado antes de proceder. (`src/domains/booking/actions/public-confirm-booking.ts`, `src/domains/booking/actions/public-cancel-booking.ts`)
+- **Calendar prompt tras confirmar reserva**: Al confirmar la reserva, se abre un diálogo preguntando si desea agregar el evento al calendario del sistema. Al aceptar, descarga un archivo `.ics` compatible con Google Calendar, Apple Calendar y Outlook. (`src/shared/lib/ics.ts`, `src/domains/booking/components/BookingConfirmation.tsx`, `src/app/(public)/[slug]/book/confirm/[id]/page.tsx`)
+
+### Fixed
+
+- **Timezone bug en slots públicos (HIGH)**: `combineDateTimeOffset` restaba el offset de timezone en vez de sumarlo, resultando en slots mostrados 6 horas desplazados para UTC-3. Renombrado a `localTimeToUTC` con signo correcto. Eliminada `toLocalDate` — los blocked times ya están en UTC en la DB. Day boundaries y filtro `now` ahora usan UTC verdadero. (`src/domains/booking/actions/get-available-slots.ts`)
+- **Commerce ID missing en formularios públicos**: Ambos formularios de BookingConfirmation ahora incluyen `<input type="hidden" name="commerce_id">` para que las acciones server puedan verificar ownership. (`src/domains/booking/components/BookingConfirmation.tsx`)
+
+### Changed
+
+- `PublicBookingWidget` ahora genera URLs con slugs en vez de query params con UUIDs. (`src/domains/booking/components/PublicBookingWidget.tsx`)
+- `BookingForm` redirige a `/book/confirm/${bookingId}` en vez de `/book/${bookingId}`. (`src/domains/booking/components/BookingForm.tsx`)
+- `revalidatePath` en ambas acciones públicas actualizado a `/book/confirm/`. (`src/domains/booking/actions/public-confirm-booking.ts`, `src/domains/booking/actions/public-cancel-booking.ts`)
+
+### Removed
+
+- `src/app/(public)/[slug]/book/page.tsx` — route vieja con searchParams, reemplazada por la nueva estructura de slugs.
+
+### QA
+
+- Build: ✅
+- TypeScript: ✅
+- Rutas generadas: `ƒ /[slug]/book/[serviceSlug]/[professionalSlug]/[datetime]`, `ƒ /[slug]/book/confirm/[id]`
+- Request docs: TR-010, TR-011, TR-012, TR-013
+
+---
+
 ## v1.3.0
 
 2026-07-13
